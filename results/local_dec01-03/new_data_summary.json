@@ -1,0 +1,24 @@
+{
+  "features": "data/features/local_dec01-03",
+  "models": "results/local_nov08-17",
+  "results": {
+    "gb": {
+      "alarm_rule": "5 of 10 @ 0.7",
+      "clean_flight_fa": 0.0461,
+      "attacks_caught": 0.9412,
+      "median_delay_s": 31.9
+    },
+    "rf": {
+      "alarm_rule": "5 of 10 @ 0.6",
+      "clean_flight_fa": 0.0209,
+      "attacks_caught": 0.8821,
+      "median_delay_s": 35.7
+    },
+    "iso": {
+      "alarm_rule": "2 of 3 @ 0.491",
+      "clean_flight_fa": 0.0008,
+      "attacks_caught": 0.2778,
+      "median_delay_s": 5.8
+    }
+  }
+}

@@ -1,0 +1,16 @@
+features,n_features,trained_on,tested_on,alarm_rule,precision,recall,f1,fpr,roc_auc,pr_auc,tp,fp,fn,tn,clean_flight_fa,attacks_caught,median_delay_s,attacks,clean_flights
+no_rssi,34,own receiver,own receiver (test),3 of 6 @ 0.9,0.9548,0.8336,0.8901,0.01376,0.9723,0.9539,180779,8562,36075,613779,0.0038,0.8195,24.8,2532,4168
+no_rssi,34,own receiver,OpenSky (cross-source),3 of 6 @ 0.9,0.4781,0.8559,0.6135,0.31414,0.855,0.6907,372742,406845,62766,888282,0.5898,0.879,14.9,3522,2338
+no_rssi,34,OpenSky,OpenSky (test),2 of 4 @ 0.95,0.9327,0.8331,0.8801,0.02092,0.9725,0.9517,94118,6792,18856,317908,0.0142,0.7425,20.0,905,564
+no_rssi_popup,31,own receiver,own receiver (test),1 of 1 @ 0.95,0.9143,0.7466,0.822,0.02438,0.9423,0.9079,161911,15174,54943,607167,0.0101,0.7611,12.5,2532,4168
+no_rssi_popup,31,own receiver,OpenSky (cross-source),1 of 1 @ 0.95,0.7812,0.6849,0.7299,0.06449,0.8804,0.8118,298272,83529,137236,1211598,0.1651,0.6988,15.2,3522,2338
+no_rssi_popup,31,own receiver,"OpenSky (test), rule re-tuned on clean OpenSky traffic",4 of 8 @ 0.99,0.7813,0.6833,0.729,0.06654,0.879,0.8125,77190,21605,35784,303095,0.0018,0.442,45.6,905,564
+no_rssi_popup,31,OpenSky,OpenSky (test),4 of 8 @ 0.9,0.8749,0.7228,0.7916,0.03597,0.9287,0.8858,81662,11679,31312,313021,0.0089,0.6387,34.5,905,564
+kin_only,29,own receiver,own receiver (test),1 of 1 @ 0.95,0.8757,0.7106,0.7846,0.03515,0.9262,0.8853,154107,21873,62747,600468,0.0091,0.6856,15.0,2532,4168
+kin_only,29,own receiver,OpenSky (cross-source),1 of 1 @ 0.95,0.7564,0.7085,0.7316,0.07674,0.894,0.8192,308549,99390,126959,1195737,0.1591,0.6834,16.6,3522,2338
+kin_only,29,own receiver,"OpenSky (test), rule re-tuned on clean OpenSky traffic",3 of 6 @ 0.99,0.7556,0.7159,0.7352,0.08058,0.8953,0.8229,80873,26163,32101,298537,0.0053,0.442,40.1,905,564
+kin_only,29,OpenSky,OpenSky (test),2 of 4 @ 0.95,0.8585,0.7257,0.7866,0.0416,0.9243,0.8815,81990,13509,30984,311191,0.0089,0.5978,25.1,905,564
+kin_no_timing,26,own receiver,own receiver (test),4 of 8 @ 0.8,0.8725,0.7024,0.7783,0.03576,0.9236,0.8801,152319,22254,64535,600087,0.0094,0.6244,37.1,2532,4168
+kin_no_timing,26,own receiver,OpenSky (cross-source),4 of 8 @ 0.8,0.778,0.6875,0.73,0.06598,0.8918,0.8171,299426,85456,136082,1209671,0.0817,0.6968,34.8,3522,2338
+kin_no_timing,26,own receiver,"OpenSky (test), rule re-tuned on clean OpenSky traffic",4 of 8 @ 0.97,0.7753,0.6962,0.7336,0.0702,0.8937,0.8212,78650,22794,34324,301906,0.0071,0.5083,44.8,905,564
+kin_no_timing,26,OpenSky,OpenSky (test),2 of 4 @ 0.95,0.8553,0.7185,0.781,0.04231,0.9228,0.8778,81177,13737,31797,310963,0.0071,0.5956,25.4,905,564

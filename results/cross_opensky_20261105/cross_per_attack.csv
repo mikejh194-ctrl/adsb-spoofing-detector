@@ -1,0 +1,16 @@
+features,trained_on,tested_on,flood,position_offset,icao_dup,alt_vel,ghost
+no_rssi,own receiver,own receiver (test),1.0,0.9603,0.8293,0.8033,0.6586
+no_rssi,own receiver,OpenSky (cross-source),1.0,0.9857,0.8584,0.8654,0.82
+no_rssi,OpenSky,OpenSky (test),1.0,0.9634,0.491,0.6961,0.8097
+no_rssi_popup,own receiver,own receiver (test),1.0,0.9746,0.7545,0.8081,0.4679
+no_rssi_popup,own receiver,OpenSky (cross-source),1.0,0.9883,0.4547,0.8222,0.5664
+no_rssi_popup,own receiver,"OpenSky (test), rule re-tuned on clean OpenSky traffic",1.0,0.9005,0.0315,0.7108,0.209
+no_rssi_popup,OpenSky,OpenSky (test),1.0,0.9686,0.2523,0.75,0.6119
+kin_only,own receiver,own receiver (test),1.0,0.9683,0.4746,0.8114,0.4645
+kin_only,own receiver,OpenSky (cross-source),1.0,0.9857,0.3876,0.8222,0.5682
+kin_only,own receiver,"OpenSky (test), rule re-tuned on clean OpenSky traffic",1.0,0.911,0.0045,0.7108,0.2239
+kin_only,OpenSky,OpenSky (test),1.0,0.9686,0.1081,0.7353,0.6045
+kin_no_timing,own receiver,own receiver (test),1.0,0.9667,0.2275,0.813,0.4818
+kin_no_timing,own receiver,OpenSky (cross-source),1.0,0.9791,0.4671,0.8157,0.5618
+kin_no_timing,own receiver,"OpenSky (test), rule re-tuned on clean OpenSky traffic",1.0,0.9162,0.0811,0.7304,0.3657
+kin_no_timing,OpenSky,OpenSky (test),1.0,0.9581,0.1351,0.7451,0.5746

@@ -1,0 +1,73 @@
+model,features,attack_type,messages,attacks,message_recall,roc_auc_vs_genuine,caught_by_alarm
+rf,all,alt_vel,42910,615,0.7322,0.9638,0.8211
+rf,all,flood,46921,42,0.9481,0.9977,1.0
+rf,all,ghost,41804,577,0.672,0.9697,0.8319
+rf,all,icao_dup,40921,668,0.8905,0.9953,0.9177
+rf,all,position_offset,44298,630,0.8953,0.9881,0.9635
+rf,all,clean genuine flights (false alarm),622341,4168,0.0071,,0.0067
+gb,all,alt_vel,42910,615,0.8344,0.9761,0.9171
+gb,all,flood,46921,42,0.9701,0.9986,1.0
+gb,all,ghost,41804,577,0.7683,0.9818,0.8977
+gb,all,icao_dup,40921,668,0.9293,0.9966,0.9431
+gb,all,position_offset,44298,630,0.928,0.9899,0.981
+gb,all,clean genuine flights (false alarm),622341,4168,0.0082,,0.0077
+iso,all,alt_vel,42910,615,0.0,0.7045,0.0049
+iso,all,flood,46921,42,0.0,0.6188,0.0
+iso,all,ghost,41804,577,0.0,0.488,0.0
+iso,all,icao_dup,40921,668,0.2239,0.9656,0.997
+iso,all,position_offset,44298,630,0.0,0.5758,0.0
+iso,all,clean genuine flights (false alarm),622341,4168,0.0094,,0.0002
+rf,no_popup,alt_vel,42910,615,0.7558,0.9615,0.8472
+rf,no_popup,flood,46921,42,0.8832,0.9924,1.0
+rf,no_popup,ghost,41804,577,0.6089,0.9448,0.7886
+rf,no_popup,icao_dup,40921,668,0.7955,0.9878,0.8847
+rf,no_popup,position_offset,44298,630,0.9009,0.9871,0.9746
+rf,no_popup,clean genuine flights (false alarm),622341,4168,0.0102,,0.0113
+gb,no_popup,alt_vel,42910,615,0.8426,0.9725,0.9203
+gb,no_popup,flood,46921,42,0.9404,0.9958,1.0
+gb,no_popup,ghost,41804,577,0.7116,0.9627,0.8648
+gb,no_popup,icao_dup,40921,668,0.8362,0.9894,0.9147
+gb,no_popup,position_offset,44298,630,0.934,0.989,0.9841
+gb,no_popup,clean genuine flights (false alarm),622341,4168,0.0134,,0.0098
+iso,no_popup,alt_vel,42910,615,0.0,0.7284,0.0049
+iso,no_popup,flood,46921,42,0.0,0.6519,0.0476
+iso,no_popup,ghost,41804,577,0.0,0.5017,0.0017
+iso,no_popup,icao_dup,40921,668,0.1913,0.9625,1.0
+iso,no_popup,position_offset,44298,630,0.0,0.6287,0.0063
+iso,no_popup,clean genuine flights (false alarm),622341,4168,0.0092,,0.0089
+rf,no_rssi,alt_vel,42910,615,0.69,0.9255,0.7057
+rf,no_rssi,flood,46921,42,0.9215,0.9958,1.0
+rf,no_rssi,ghost,41804,577,0.5877,0.9338,0.6464
+rf,no_rssi,icao_dup,40921,668,0.8454,0.9897,0.8039
+rf,no_rssi,position_offset,44298,630,0.8724,0.9807,0.9302
+rf,no_rssi,clean genuine flights (false alarm),622341,4168,0.011,,0.0077
+gb,no_rssi,alt_vel,42910,615,0.7707,0.9415,0.8033
+gb,no_rssi,flood,46921,42,0.9444,0.9967,1.0
+gb,no_rssi,ghost,41804,577,0.6511,0.9486,0.6586
+gb,no_rssi,icao_dup,40921,668,0.8844,0.9901,0.8293
+gb,no_rssi,position_offset,44298,630,0.9027,0.9821,0.9603
+gb,no_rssi,clean genuine flights (false alarm),622341,4168,0.0138,,0.0038
+iso,no_rssi,alt_vel,42910,615,0.0,0.7235,0.0
+iso,no_rssi,flood,46921,42,0.0,0.5832,0.0238
+iso,no_rssi,ghost,41804,577,0.0,0.4518,0.0017
+iso,no_rssi,icao_dup,40921,668,0.2013,0.9625,1.0
+iso,no_rssi,position_offset,44298,630,0.0,0.6301,0.0032
+iso,no_rssi,clean genuine flights (false alarm),622341,4168,0.0094,,0.0067
+rf,kin_only,alt_vel,42910,615,0.7168,0.9166,0.6455
+rf,kin_only,flood,46921,42,0.7627,0.9716,1.0
+rf,kin_only,ghost,41804,577,0.4264,0.7661,0.3934
+rf,kin_only,icao_dup,40921,668,0.5245,0.9565,0.6781
+rf,kin_only,position_offset,44298,630,0.8893,0.9787,0.9032
+rf,kin_only,clean genuine flights (false alarm),622341,4168,0.0305,,0.005
+gb,kin_only,alt_vel,42910,615,0.7747,0.9273,0.8114
+gb,kin_only,flood,46921,42,0.8356,0.9808,1.0
+gb,kin_only,ghost,41804,577,0.465,0.783,0.4645
+gb,kin_only,icao_dup,40921,668,0.5309,0.9524,0.4746
+gb,kin_only,position_offset,44298,630,0.9142,0.9782,0.9683
+gb,kin_only,clean genuine flights (false alarm),622341,4168,0.0351,,0.0091
+iso,kin_only,alt_vel,42910,615,0.0,0.7498,0.0
+iso,kin_only,flood,46921,42,0.0,0.4724,0.0
+iso,kin_only,ghost,41804,577,0.0,0.4563,0.0
+iso,kin_only,icao_dup,40921,668,0.1716,0.9574,0.9985
+iso,kin_only,position_offset,44298,630,0.0,0.673,0.0
+iso,kin_only,clean genuine flights (false alarm),622341,4168,0.0093,,0.0005

@@ -1,0 +1,29 @@
+# Python environment (recreate with: pip install -r requirements.txt)
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data is too large for git — it stays on this computer only
+data/**
+!data/**/
+!data/**/SOURCE.md
+
+# Credentials (OpenSky login etc.) — never commit these
+.env
+*credentials*
+
+# Mac / editor clutter
+.DS_Store
+.vscode/
+.idea/
+
+# Folder of files waiting to be deleted
+_to_delete/
+
+# Large result files (models, per-message scores) stay on this computer
+results/**/*.joblib
+results/**/*.parquet
+
+# Exact antenna location (private; see src/receiver_location.py)
+receiver_location.json

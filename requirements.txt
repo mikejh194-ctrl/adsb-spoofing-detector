@@ -1,0 +1,12 @@
+# Python 3.13. Install with: pip install -r requirements.txt
+requests==2.34.2
+pandas==3.1.0
+pyarrow==26.0.0
+numpy==2.5.4
+scikit-learn==1.9.1
+matplotlib==3.11.2        # figures.py
+pyopensky==2.18           # opensky_loader.py (OpenSky download)
+
+# Optional, only for the backup demo video (scripts/render_demo_video.py):
+#   pip install playwright && python -m playwright install chromium
+#   plus ffmpeg (macOS: brew install ffmpeg)
