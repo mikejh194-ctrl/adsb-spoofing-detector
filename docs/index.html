@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detecting ADS-B Spoofing with Machine Learning</title>
+<meta name="description" content="Machine-learning detection of spoofed ADS-B aircraft messages using physical-consistency checks on real receiver data. CPSC 303 final project, Embry-Riddle Aeronautical University.">
+<style>
+  :root {
+    --text: #1d2228;
+    --muted: #5b6570;
+    --line: #dde2e7;
+    --bg-soft: #f5f7f9;
+    --accent: #1f5f9e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-soft);
+    padding: 64px 0 48px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: normal;
+    font-size: 40px;
+    line-height: 1.2;
+    margin: 0 0 16px;
+  }
+  .hero .author { font-size: 18px; margin: 0; }
+  .hero .affil { color: var(--muted); margin: 4px 0 28px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .buttons a {
+    display: inline-block;
+    padding: 9px 18px;
+    border: 1px solid var(--text);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .buttons a.primary { background: var(--text); color: #fff; }
+  .buttons a:hover { text-decoration: none; opacity: 0.85; }
+
+  nav.toc {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(255,255,255,0.96);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; font-size: 15px; }
+  nav.toc a { color: var(--muted); white-space: nowrap; }
+
+  section { padding: 48px 0 8px; scroll-margin-top: 40px; }
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: normal;
+    font-size: 28px;
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 0 0 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0 32px; }
+  .stat { border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+  .stat .num { font-family: Georgia, serif; font-size: 36px; line-height: 1.1; }
+  .stat .lbl { color: var(--muted); font-size: 15px; margin-top: 6px; }
+
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 24px; font-size: 15.5px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; background: var(--bg-soft); }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+
+  figure { margin: 24px 0 32px; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+  figcaption { color: var(--muted); font-size: 14.5px; margin-top: 8px; }
+  .narrow img { max-width: 420px; display: block; margin: 0 auto; border: none; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 10px; }
+
+  .demo-frame { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 16px 0 12px; }
+  .demo-frame iframe { width: 100%; height: 620px; border: 0; display: block; background: #000; }
+
+  pre {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  code { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+
+  .bib { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; font-size: 14px; }
+
+  footer { margin-top: 56px; padding: 28px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14.5px; }
+
+  @media (max-width: 720px) {
+    .hero h1 { font-size: 30px; }
+    .stats, .two { grid-template-columns: 1fr; }
+    .demo-frame iframe { height: 480px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Detecting ADS-B Spoofing<br>with Machine Learning</h1>
+    <p class="author">Michael Holmes</p>
+    <p class="affil">CPSC 303 Cryptography and Network Security, Embry-Riddle Aeronautical University, Fall 2026</p>
+    <div class="buttons">
+      <a class="primary" href="ADS-B_Spoofing_Paper-Holmes.pdf">Paper (PDF)</a>
+      <a href="https://github.com/mikejh194-ctrl/adsb-spoofing-detector">Code on GitHub</a>
+      <a href="demo/replay.html">Live demo</a>
+      <a href="https://github.com/mikejh194-ctrl/adsb-spoofing-detector/tree/main/data/sample">Data sample</a>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#abstract">Abstract</a>
+    <a href="#results">Results</a>
+    <a href="#method">Method</a>
+    <a href="#demo">Demo</a>
+    <a href="#code">Code</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#documents">Documents</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="abstract">
+  <h2>Abstract</h2>
+  <p>
+    Automatic Dependent Surveillance-Broadcast (ADS-B) messages carry no encryption, authentication or
+    integrity protection, so anyone with an inexpensive software-defined radio can inject aircraft that do
+    not exist or alter the reported state of real ones. Because retrofitting cryptography would require new
+    equipment in every aircraft, detection on the receiving side is the practical defense.
+  </p>
+  <p>
+    This project presents a software-only pipeline that detects spoofed ADS-B position reports with machine
+    learning. Ten days of genuine traffic (2.85 million positions, 24,386 flights) were recorded with a
+    receive-only station near Daytona Beach, Florida, and five attack types were injected as labeled
+    records; nothing was transmitted. Features test whether each report is consistent with flight physics,
+    with earlier reports under the same address, with surrounding traffic and with the signal strength
+    expected at the claimed range. On flights never seen in training, gradient boosting with a
+    "5 of the last 10 messages" alarm rule raised an alarm for 93.7% of attacks, a median 32 seconds after
+    they began, while 0.77% of clean flights raised a false alarm.
+  </p>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <div class="stats">
+    <div class="stat"><div class="num">93.7%</div><div class="lbl">of attacks raised an alarm (gradient boosting, held-out test flights)</div></div>
+    <div class="stat"><div class="num">0.77%</div><div class="lbl">of clean flights raised a false alarm</div></div>
+    <div class="stat"><div class="num">32 s</div><div class="lbl">median time from the start of an attack to the alarm</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Detector (40 features)</th><th class="n">Attacks caught</th><th class="n">Clean flights falsely alarmed</th><th class="n">Median time to alarm</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Gradient boosting</td><td class="n">93.7%</td><td class="n">0.77%</td><td class="n">32 s</td></tr>
+      <tr><td>Random Forest</td><td class="n">88.7%</td><td class="n">0.67%</td><td class="n">35 s</td></tr>
+      <tr><td>Isolation Forest (unsupervised)</td><td class="n">26.4%</td><td class="n">0.02%</td><td class="n">6 s</td></tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <img src="assets/fig1_caught_by_attack.png" alt="Bar chart of attacks caught per attack type for each detector">
+    <figcaption>Attacks that raised an alarm, per attack type, on the held-out test set.</figcaption>
+  </figure>
+
+  <p>
+    The alarm rule matters as much as the model. Alarming on any single message scoring above 0.5 falsely
+    alarmed 20.9% of clean flights; requiring 5 of the last 10 messages from one aircraft to score above 0.7
+    reduces that to 0.77% while still catching 93.7% of attacks. The rule was chosen on a separate
+    validation split before the test set was examined.
+  </p>
+
+  <figure>
+    <img src="assets/fig3_alarm_tradeoff.png" alt="Trade-off between attacks caught and clean-flight false alarms for different alarm rules">
+    <figcaption>Attacks caught against clean-flight false alarms for every alarm rule tried.</figcaption>
+  </figure>
+
+  <h3>What each feature group contributes</h3>
+  <p>
+    Signal strength is worth about 12 points: without it, gradient boosting catches 82.0% of attacks, and
+    kinematic checks alone still catch 68.6%. The unsupervised Isolation Forest finds what is physically
+    impossible, catching 99.7% of ID hijacks, but almost none of the attacks designed to fly realistically.
+  </p>
+  <figure>
+    <img src="assets/fig2_ablation.png" alt="Ablation of feature groups">
+    <figcaption>Detection with feature groups removed.</figcaption>
+  </figure>
+
+  <h3>Generalization</h3>
+  <p>
+    Applied without retraining to traffic recorded two weeks later (December 1 to 3), gradient boosting caught
+    94.1% of attacks, close to the test-set result, but 4.6% of clean flights raised a false alarm. Detection
+    carries over to new days, while normal traffic drifts enough that the alarm threshold should be re-tuned
+    on recent clean traffic. On OpenSky Network data, which merges many receivers and has no per-receiver
+    signal strength, the model trained on this receiver alarmed 59% of clean flights; retrained on OpenSky
+    data it caught 74% of attacks at 1.4% false alarms.
+  </p>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <div class="two">
+    <div>
+      <ol class="steps">
+        <li><strong>Record genuine traffic.</strong> A Raspberry Pi with an RTL-SDR receiver running the
+          <code>readsb</code> decoder saves a snapshot of every aircraft in range every 5 seconds, including
+          received signal strength.</li>
+        <li><strong>Clean and split into flights.</strong> Invalid rows, duplicates and frozen positions are
+          removed, and each aircraft's messages are divided into individual flights.</li>
+        <li><strong>Inject labeled attacks in software.</strong> Fake tracks copy the timing, noise, turning
+          behaviour and signal levels of real aircraft, so a detector cannot succeed by recognizing an
+          unrealistically clean simulation.</li>
+        <li><strong>Compute 40 features per message</strong> covering kinematics, dead reckoning, timing and
+          identity, signal strength corrected for range, traffic density and pop-up behaviour.</li>
+        <li><strong>Score and alarm.</strong> A classifier scores every message, and an alarm fires when at
+          least <em>k</em> of the last <em>m</em> messages from one ICAO address score above a threshold.</li>
+      </ol>
+      <p>
+        Train, validation and test sets are split by flight group, so an attack and the genuine flight it was
+        built from always fall in the same set.
+      </p>
+    </div>
+    <figure class="narrow" style="margin-top:0">
+      <img src="assets/fig_pipeline.png" alt="Pipeline diagram">
+    </figure>
+  </div>
+
+  <h3>Attack types</h3>
+  <table>
+    <thead><tr><th>Attack</th><th>What the attacker does</th><th class="n">Caught (GB)</th></tr></thead>
+    <tbody>
+      <tr><td>Ghost aircraft</td><td>Broadcasts an aircraft that does not exist, using a generated or replayed track</td><td class="n">89.8%</td></tr>
+      <tr><td>Flood</td><td>Creates dozens of ghosts at once to overwhelm a display</td><td class="n">100%</td></tr>
+      <tr><td>Position drift</td><td>Slowly pulls a real aircraft's reported position away from its true track</td><td class="n">98.1%</td></tr>
+      <tr><td>Altitude / speed tampering</td><td>Alters a real aircraft's reported altitude, climb rate or speed</td><td class="n">91.7%</td></tr>
+      <tr><td>ID hijack</td><td>Transmits a second track under a real aircraft's ICAO address</td><td class="n">94.3%</td></tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <img src="assets/fig8_examples.png" alt="One example of each attack type with genuine and spoofed messages">
+    <figcaption>One test-set example of each attack. Blue: genuine messages; orange: injected messages; rings: messages where the alarm was on.</figcaption>
+  </figure>
+
+  <p>
+    All spoofed messages in this project exist only as labeled rows in data files. Nothing was transmitted,
+    and the receiver is receive-only.
+  </p>
+</section>
+
+<section id="demo">
+  <h2>Replay demo</h2>
+  <p>
+    The demo replays 15 minutes of real traffic recorded on December 2, 2026 (10:28 to 10:43 AM EST), after
+    the models were trained, with 18 simulated attacks mixed in. Alarms appear as the detector raised them.
+    In this window gradient boosting flagged 17 of 17 attacks with no false alarms on 40 clean aircraft.
+  </p>
+  <div class="demo-frame">
+    <iframe src="demo/replay.html" title="ADS-B spoofing replay demo" loading="lazy"></iframe>
+  </div>
+  <p>
+    <a href="demo/replay.html">Open the demo full screen</a>. Keys: <code>Space</code> play or pause,
+    <code>G</code> guided mode, <code>R</code> reveal ground truth, <code>1</code> <code>2</code> <code>3</code>
+    switch model, <code>S</code> results summary. A
+    <a href="https://github.com/mikejh194-ctrl/adsb-spoofing-detector/blob/main/results/demo/replay_20261202_1028.mp4">video recording</a>
+    is also available.
+  </p>
+</section>
+
+<section id="code">
+  <h2>Code</h2>
+  <p>
+    All source code, results and the paper are in the
+    <a href="https://github.com/mikejh194-ctrl/adsb-spoofing-detector">GitHub repository</a>. Each source file
+    begins with a header listing its inputs, outputs and main functions.
+  </p>
+  <table>
+    <thead><tr><th>Step</th><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td><code>receiver/adsb_logger.py</code></td><td>Record live traffic on the Raspberry Pi</td></tr>
+      <tr><td>1</td><td><code>src/adsbx_loader.py</code></td><td>Parse, clean and split receiver data into flights</td></tr>
+      <tr><td>1b</td><td><code>src/opensky_loader.py</code></td><td>Download OpenSky data into the same format</td></tr>
+      <tr><td>2</td><td><code>src/spoof_generator.py</code></td><td>Inject the five labeled attack types</td></tr>
+      <tr><td>3</td><td><code>src/features.py</code></td><td>Compute the 40 detection features</td></tr>
+      <tr><td>4</td><td><code>src/train.py</code>, <code>src/alarm.py</code></td><td>Train and evaluate the detectors; choose and apply the alarm rule</td></tr>
+      <tr><td>5</td><td><code>src/score_new.py</code></td><td>Score new recordings with the saved models</td></tr>
+      <tr><td>6</td><td><code>src/cross_eval.py</code></td><td>Cross-source test on OpenSky data</td></tr>
+      <tr><td>7</td><td><code>src/demo.py</code>, <code>src/figures.py</code></td><td>Build the replay demo and the paper figures</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Running it on the sample data</h3>
+<pre><code>git clone https://github.com/mikejh194-ctrl/adsb-spoofing-detector.git
+cd adsb-spoofing-detector
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+
+python src/features.py data/sample -o data/features/sample --rssi off
+python src/train.py data/features/sample -o results/sample</code></pre>
+  <p>
+    The sample is one day of recorded traffic with attacks injected. Signal strength is removed from it to
+    protect the receiver's location, so results from the sample are lower than the published ones. The
+    repository README lists the commands that rebuild every result in the paper from the full dataset.
+  </p>
+</section>
+
+<section id="limitations">
+  <h2>Limitations</h2>
+  <p>
+    The attacks are simulated. They were calibrated against real traffic, but real attackers may behave
+    differently, and the supervised models only learn attack types they have seen. All main results come
+    from one receiver at one location, and thresholds need re-tuning for a new site or data source. A replayed
+    ghost, a real recorded trajectory under a new name, passes every within-track physics check by
+    construction and can only be caught by where it first appears and whether its signal strength fits its
+    range.
+  </p>
+</section>
+
+<section id="documents">
+  <h2>Documents</h2>
+  <ul>
+    <li><a href="ADS-B_Spoofing_Paper-Holmes.pdf">Final paper</a> (PDF, IEEE format) and <a href="ADS-B_Spoofing_Paper-Holmes.docx">Word source</a></li>
+    <li><a href="Proposal%20-%20Detecting%20ADS-B%20Spoofing%20with%20Machine%20Learning.pdf">Project proposal</a></li>
+    <li><a href="https://github.com/mikejh194-ctrl/adsb-spoofing-detector/blob/main/docs/results.md">Full results tables</a></li>
+    <li><a href="https://github.com/mikejh194-ctrl/adsb-spoofing-detector/blob/main/docs/findings_2026-11-17.md">Attack generator calibration notes</a></li>
+  </ul>
+  <h3>Citation</h3>
+  <div class="bib">M. Holmes, "Detecting ADS-B Spoofing with Machine Learning," CPSC 303 Cryptography and Network Security final project, Embry-Riddle Aeronautical University, Daytona Beach, FL, Dec. 2026.</div>
+
+  <h3>Data sources</h3>
+  <p>
+    Main results use the project's own receiver. The cross-source test uses historical data from the
+    <a href="https://opensky-network.org">OpenSky Network</a> (M. Sch&auml;fer et al., "Bringing up OpenSky:
+    A large-scale ADS-B sensor network for research," IPSN 2014).
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Michael Holmes, Embry-Riddle Aeronautical University, 2026.</div>
+</footer>
+
+</body>
+</html>
