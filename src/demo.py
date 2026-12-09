@@ -481,8 +481,8 @@ def build_scenario(s, info, models, w0, minutes, labeled_dir, tz, metrics, defau
     dla, dlo = R / 60, R / (60 * np.cos(np.radians(RECEIVER[0])))
     view = [[RECEIVER[0] - dla, RECEIVER[1] - dlo], [RECEIVER[0] + dla, RECEIVER[1] + dlo]]
     already = sum(1 for a in attacks if a["t0"] < 0 and a["n_in"] >= 5)
-    intro = [f"Real air traffic recorded by my receiver in Daytona Beach, FL on {t_loc0:%a %b} {t_loc0.day}, "
-             f"{t_loc0:%-I:%M}–{t_loc1:%-I:%M %p}, replayed at {speed}× speed.",
+    intro = [f"Real air traffic recorded by the project's receiver in Daytona Beach, FL on {t_loc0:%a %b} {t_loc0.day}, "
+             f"{t_loc0:%-I:%M} to {t_loc1:%-I:%M %p}, replayed at {speed}× speed.",
              "Simulated spoofing attacks are mixed in: fake aircraft, a flood of ghosts, a stolen ID, and tampered "
              "position, altitude or speed. The detector is not told which aircraft are fake.",
              "Every flight shown is from the test set: the model never saw it during training."]
@@ -697,7 +697,7 @@ kbd { background:#1b2742; border:1px solid var(--line); border-radius:5px; paddi
 </head>
 <body>
 <div id="app">
-  <header><div class="title">ADS-B spoofing detector — replay</div><div class="sub" id="sub"></div></header>
+  <header><div class="title">ADS-B spoofing detector: replay</div><div class="sub" id="sub"></div></header>
   <div id="mapwrap">
     <div id="map"></div>
     <div id="banner" class="ovl"><div class="h" id="bannerH"></div><div class="s" id="bannerS"></div></div>
@@ -788,7 +788,7 @@ kbd { background:#1b2742; border:1px solid var(--line); border-radius:5px; paddi
   $("intro").innerHTML = "<h2>Detecting spoofed ADS-B messages</h2>" + (M.intro || []).map((p) => "<p>" + esc(p) + "</p>").join("") +
     '<div class="lg"><span><i class="sw trust"></i> trusted by the detector</span><span><i class="sw alarm"></i> alarm raised</span>' +
     '<span><i class="vecsw"></i>&nbsp;&nbsp;&nbsp; trend line: where it will be in 1 min</span></div>' +
-    '<div class="go">Press <kbd>Space</kbd> to start' + '<span id="introGuided"> — the replay pauses by itself at the key moments</span></div>';
+    '<div class="go">Press <kbd>Space</kbd> to start' + '<span id="introGuided">. The replay pauses by itself at the key moments.</span></div>';
 
   // ---- map ------------------------------------------------------------------------------
   const map = L.map("map", { preferCanvas: true, zoomSnap: 0.25, attributionControl: true });
@@ -816,7 +816,7 @@ kbd { background:#1b2742; border:1px solid var(--line); border-radius:5px; paddi
       icon: L.divIcon({ className: "ringlbl", html: nm + " nm", iconSize: [48, 15], iconAnchor: [-4, 8] }) }).addTo(map);
   }
   L.circleMarker(rx, { radius: 7, color: "#ffffff", weight: 2.5, fillColor: "#0b1220", fillOpacity: 1 })
-    .bindTooltip("Receiver — Daytona Beach").addTo(map);
+    .bindTooltip("Receiver, Daytona Beach").addTo(map);
 
   // ---- tracks ---------------------------------------------------------------------------
   const T = D.tracks.map((tr) => Object.assign(tr, {
@@ -998,11 +998,11 @@ kbd { background:#1b2742; border:1px solid var(--line); border-radius:5px; paddi
   }
   function truthLine(o) {
     const c = truthCat(o);
-    if (c.bad) return { cls: "bad", txt: "✘ False alarm — real aircraft, nothing spoofed" };
-    if (o.kind === "hijack_victim") return { cls: "good", txt: "✔ Real aircraft whose ID was hijacked — its duplicate is fake" };
+    if (c.bad) return { cls: "bad", txt: "✘ False alarm: real aircraft, nothing spoofed" };
+    if (o.kind === "hijack_victim") return { cls: "good", txt: "✔ Real aircraft whose ID was hijacked; its duplicate is fake" };
     const d = delayOf(o);
-    const before = o.fa[model] !== null && o.fa[model] < -PRE ? " — already flagged before the replay began" :
-      d !== null && d >= 0 ? " — flagged " + d + " s after its spoofing began" : "";
+    const before = o.fa[model] !== null && o.fa[model] < -PRE ? ", already flagged before the replay began" :
+      d !== null && d >= 0 ? ", flagged " + d + " s after its spoofing began" : "";
     return { cls: "good", txt: "✔ " + c.k + before };
   }
   // Alarms close together in time and space (a flood), or for one ICAO address seen in two places
@@ -1036,7 +1036,7 @@ kbd { background:#1b2742; border:1px solid var(--line); border-radius:5px; paddi
   function announce(g, refresh) {
     const n = g.members.length, o = g.members[0];
     let h, s;
-    if (g.sameId) { h = "⚠ Alarm: " + o.cs + " — same ID in " + n + " places"; s = Math.round(distNm(g.ps[0], g.ps[1])) + " nm apart · one aircraft can't be in two places"; }
+    if (g.sameId) { h = "⚠ Alarm: " + o.cs + ": same ID in " + n + " places"; s = Math.round(distNm(g.ps[0], g.ps[1])) + " nm apart · one aircraft can't be in two places"; }
     else if (n > 1) { h = "⚠ " + n + " aircraft flagged together"; s = "within " + Math.max(1, Math.round(g.tLast - g.tFirst)) + " s, all in one area"; }
     else { h = "⚠ Alarm: " + o.cs; s = ruleShort(M.models[model].rule); }
     $("bannerH").textContent = h; $("bannerS").textContent = s;
@@ -1177,7 +1177,7 @@ kbd { background:#1b2742; border:1px solid var(--line); border-radius:5px; paddi
       (100 * (S.test_fa || 0)).toFixed(2) + "% of clean flights do" +
       (S.test_delay === null || S.test_delay === undefined ? "." : ", median " + Math.round(S.test_delay) + " s after the attack starts.") : "";
     $("card").innerHTML =
-      "<h2>Results — " + esc(name) + "</h2><div class='m'>This " + Math.round(W / 60) + "-minute replay · alarm rule: " +
+      "<h2>Results: " + esc(name) + "</h2><div class='m'>This " + Math.round(W / 60) + "-minute replay · alarm rule: " +
       esc(prettyRule(S.rule) || "—") + "</div>" +
       "<div class='big'><div><div class='v'>" + S.caught + " / " + S.attacks + "</div><div class='k'>attacks flagged (" + pct(S.caught, S.attacks) + ")</div></div>" +
       "<div><div class='v'>" + (S.median_delay === null ? "—" : Math.round(S.median_delay) + " s") + "</div><div class='k'>median time to alarm</div></div>" +
@@ -1366,7 +1366,7 @@ def main(argv=None):
     t_loc = local(w0, a.tz)
     out = Path(a.out) if a.out else Path("results") / "demo" / f"replay_{t_loc:%Y%m%d_%H%M}.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_html(data, f"ADS-B spoofing replay — {t_loc:%b %d %H:%M}"), encoding="utf-8")
+    out.write_text(render_html(data, f"ADS-B spoofing replay, {t_loc:%b %d %H:%M}"), encoding="utf-8")
 
     notes = out.with_name(out.stem + "_notes.md")
     write_notes(data, notes, model, a.tz)
